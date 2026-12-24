@@ -1,0 +1,9 @@
+0.1.0 (beta)
+- First release.
+- 128 chests, 14 gifts and 11 bosses as checks (bosses can be turned off).
+- Open world start: the Talon, Float and the Remote from the first minute.
+- Starting area option: Past, Future, Dive, X-Plane, or none.
+- Enemies, bosses and shops set to a level that follows the seed's logic. Areas keep their own enemies.
+- Experience option: normal, double or quadruple.
+- Goal: beat Sol and Xagor. Logic asks for all four Mystic Swords first.
+- BizHawk client with /areas and /restore.

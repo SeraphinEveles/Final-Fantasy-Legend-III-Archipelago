@@ -1,0 +1,231 @@
+"""Builds the patched ROM from the player's own English ROM. Nothing here copies game data."""
+import json
+import os
+
+import Utils
+from settings import get_settings
+from worlds.Files import APPatchExtension, APProcedurePatch
+
+from . import logic, scaling
+from .items import AP_ITEM, GAME
+
+MD5 = "db156bc96b528996ce1bf771195171af"
+CONTENTS = 0xF629                  # item per check number
+SHOPS = 0x7804                     # pointers to the four shop types
+SHOP_SIZE = 6
+ITEM_NAMES = 0x3AEBB               # 8 letters each, from item 48
+HOME_CODE = 0x3F60                 # bank 0, after the scaling routine
+SCRIPTS = 0x7F60                   # bank 10, after the scaling tables
+SLOT_DATA = 0x3BF65                # end of bank 14: marker, then the slot name
+MARKER = b"FFL3AP01"
+READY_FLAG = 0x42                  # set as a new game begins
+
+
+def bank(b, a):
+    return a if a < 0x4000 else b * 0x4000 + a - 0x4000
+
+
+def word(v):
+    return bytes([v & 0xFF, v >> 8])
+
+
+class Patch:
+    def __init__(self, clean):
+        self.clean, self.rom = clean, bytearray(clean)
+
+    def write(self, at, expect, new):
+        """Replace bytes, refusing if the ROM is not what we think it is."""
+        old = bytes(self.clean[at:at + len(expect)])
+        assert old == expect, "unexpected bytes at %X: %s" % (at, old.hex())
+        self.rom[at:at + len(new)] = new
+
+    def free(self, at, new):
+        assert not any(self.rom[at:at + len(new)]), "space at %X is in use" % at
+        self.rom[at:at + len(new)] = new
+
+
+def script_ref(a):
+    """A pointer to a bank 10 script, as the script engine stores it."""
+    return bytes([a & 0xFF, ((a >> 8) & 0x3F) | 0x80])
+
+
+def apply_base(p):
+    h = bytes.fromhex
+    code, at = bytearray(), HOME_CODE
+
+    # --- Remote: straight back to the cockpit in the Present -------------
+    home = at
+    clear = [0x05, 0x8D, 0xCF, 0x82, 0x09]
+    for f in clear:
+        code += bytes([0x3E, f]) + h("cda63c")
+    code += h("3e0ecda03c")                      # era = Present
+    code += h("3e0fcda63c")
+    code += h("3e56cdb23c") + h("3005") + h("3e0fcda03c")   # ... after Dogra
+    code += h("afeac8c7") + h("c9")              # forget the way back out
+    # --- item flags, any check -------------------------------------------
+    items = at + len(code)
+    listing = items + 14
+    code += h("fa94ce4f") + b"\x21" + word(listing) + h("2ab7c8b92a20f9")
+    assert len(code) == listing - at
+    listing += 3
+    code[-9:-7] = word(listing)
+    code += h("c3a03c") + b"\0"               # empty list: the client sets item flags
+    p.free(at, code)
+    assert at + len(code) <= 0x4000
+
+    # every check goes through the flag step, not only numbers 97 and up
+    p.write(0x0A13, h("fe613802df78"), h("fe610000df78"))
+    p.write(0x1A22, h("fe61d8df78"), h("fe6100df78"))
+    gift_flags = bytearray(p.clean[0x3FC7E + 32:0x3FC7E + 50])     # 129-146
+    gift_flags[131 - 129] = gift_flags[135 - 129] = 0              # starting items
+    gift_flags[137 - 129] = 0xF3                                   # was shared with the Tablet quest
+    # numbers 129+ also set their own "handed over" flag; then the item flags
+    step = h("fe81380a") + h("d681") + b"\x21" + word(0x7C74 + 17) + h("c77ecda03c")
+    step += b"\xc3" + word(items)
+    assert len(step) == 17
+    p.write(0x3FC74, h("217e7cd661c77ec3a03c"), step + gift_flags)
+
+    # doors and quests that now read the moved flags
+    p.write(0x2B9A5, h("3a6e60"), h("3a6ef0"))        # South Tower door
+    p.write(0x2BC24, h("3abab2"), h("3abaf1"))        # Underworld whirlgate
+    p.write(0x2A0CA, h("3adad9"), h("3adaf2"))        # Masa's second sword
+
+    # --- Remote use: on foot, anywhere -----------------------------------
+    p.write(0x3FD42, p.clean[0x3FD42:0x3FD42 + 17],
+            h("fae3c6b7c2797d") + b"\xcd" + word(home) + h("af21") + word(SCRIPTS + 0x20) + h("c37c7d"))
+    # Radio is no longer needed, and using it would strand the story
+    p.write(0x3FCBE, h("b7c2797d"), h("b7c3797d"))
+    # Rocket works by itself and is kept
+    p.write(0x3FD0E, h("3cea91ce"), h("00ea91ce"))
+    p.write(0x2A984, h("3ee813"), h("050505"))
+
+    # --- Pureland: the warp keeps X-Plane and Hover, Talon stays usable ---
+    p.write(0x6489, h("df9a3e39cda63c"), h("00003e82cda03c"))
+    p.write(0x2ADF6, h("361a37123709"), h("361a05053709"))
+
+    # --- people who could skip their gift ----------------------------------
+    p.write(0x28450, h("3a6560"), h("3a0260"))        # Cronos: Ashura no longer matters
+    cronos = 0x4004 + 2 * 0x1B
+    p.write(bank(10, cronos), word(0x4450), word(SCRIPTS + 0x30))
+
+    scripts = bytearray(0x40)
+    start = bytes([0x36, READY_FLAG, 0])         # the client hands out the starting items
+    go_home = h("14132b0d12") + b"\0"
+    first_gift = b"\x39\x3b" + script_ref(0x4450) + word(26549) + b"\0"
+    scripts[0:len(start)] = start
+    scripts[0x20:0x20 + len(go_home)] = go_home
+    scripts[0x30:0x30 + len(first_gift)] = first_gift
+    p.free(bank(10, SCRIPTS), scripts)
+    p.write(0x265A9 - 1, p.clean[0x265A8:0x265AC], p.clean[0x265A8:0x265A9] + b"\x3e" + script_ref(SCRIPTS))
+
+    # --- a new game also resets the chests and the client's counters --------
+    p.free(bank(1, 0x7FF3), h("0620df03af062012130520fbc9"))
+    p.write(bank(1, 0x7D5B), h("0620df03"), h("cdf37f00"))
+
+    # --- checks only show their item; the client delivers everything ------
+    p.write(0x2C000 + 0x2D67, h("df0fd17e"), h("d13e0100"))
+
+
+def apply_levels(p, levels):
+    maps = {m: lv for r, lv in levels.items() for m in logic.REGIONS[r][1]}
+    scaling.install(p.rom, p.clean, maps)
+    for name in scaling.BOSSES:
+        region = next(r for e, (r, _) in logic.EVENTS.items() if e.split()[0] == name)
+        scaling.set_boss(p.rom, p.clean, name, min(30, levels[region] + 1))
+    return maps
+
+
+def shop_at(clean, shop):
+    kind, n = (shop - 1) >> 4, (shop - 1) & 15
+    t = clean[SHOPS + 2 * kind] | clean[SHOPS + 2 * kind + 1] << 8
+    return t + SHOP_SIZE * n
+
+
+def apply_shops(p, maps):
+    """Each shop sells what the unmodified game sells at that level."""
+    vanilla_level = {m: lv for lv, ms in logic.REGIONS.values() for m in ms}
+    where = {}
+    for m in vanilla_level:
+        o = 0x18000 + (p.clean[0x1AC58 + 2 * m] | p.clean[0x1AC59 + 2 * m] << 8) - 0x4000 + 6
+        while p.clean[o] != 0xFF:
+            shop = p.clean[o + 1]
+            if p.clean[o + 4] >> 6 == 2 and 1 <= shop <= 0x40:
+                where.setdefault(shop, []).append(m)
+            o += 6
+    old = {s: min(vanilla_level[m] for m in ms) for s, ms in where.items()}
+    for s, ms in where.items():
+        want = min(maps[m] for m in ms)
+        same = [t for t in where if (t - 1) >> 4 == (s - 1) >> 4]
+        source = min(same, key=lambda t: (abs(old[t] - want), t != s, t))
+        a, b = shop_at(p.clean, s), shop_at(p.clean, source)
+        p.rom[a:a + SHOP_SIZE] = p.clean[b:b + SHOP_SIZE]
+
+
+def fix_checksums(rom):
+    x = 0
+    for b in rom[0x134:0x14D]:
+        x = (x - b - 1) & 0xFF
+    rom[0x14D] = x
+    total = (sum(rom) - rom[0x14E] - rom[0x14F]) & 0xFFFF
+    rom[0x14E], rom[0x14F] = total >> 8, total & 0xFF
+
+
+def apply_experience(p, shift):
+    """Halve what the next level costs, once per step."""
+    if not shift:
+        return
+    code = bytes.fromhex("cd992406") + bytes([shift])
+    code += bytes.fromhex("2148cd b7 cb1e 2b cb1e 2b cb1e 05 20f1 c9")
+    at = 0x7FD0
+    p.free(bank(15, at), code)
+    p.write(0x3FA01, bytes.fromhex("cd9924"), b"\xcd" + word(at))
+
+
+def encode_name(text):
+    """The game's own letters."""
+    out = bytearray()
+    for ch in text:
+        out.append(0xBA + ord(ch) - 65 if "A" <= ch <= "Z" else 0xD4 + ord(ch) - 97 if "a" <= ch <= "z" else 0xFF)
+    return bytes(out)
+
+
+def build(clean, data):
+    """data: contents {check: item id}, levels {region: 1-30} or None, shops, experience, name"""
+    p = Patch(clean)
+    apply_base(p)
+    if data["levels"]:
+        maps = apply_levels(p, data["levels"])
+        if data["shops"]:
+            apply_shops(p, maps)
+    apply_experience(p, data["experience"])
+    for c, i in data["contents"].items():
+        p.rom[CONTENTS + int(c)] = i
+    p.write(ITEM_NAMES + 8 * (AP_ITEM - 48), b"\xff" * 8, b"\x8e" + encode_name("AP Item"))
+    name = data["name"].encode("utf-8")
+    p.free(SLOT_DATA, MARKER + bytes([len(name)]) + name)
+    fix_checksums(p.rom)
+    return bytes(p.rom)
+
+
+class FFL3PatchExtension(APPatchExtension):
+    game = GAME
+
+    @staticmethod
+    def build_rom(caller, rom, data_file):
+        return build(rom, json.loads(caller.get_file(data_file)))
+
+
+class FFL3ProcedurePatch(APProcedurePatch):
+    game = GAME
+    hash = MD5
+    patch_file_ending = ".apffl3"
+    result_file_ending = ".gb"
+    procedure = [("build_rom", ["seed.json"])]
+
+    @classmethod
+    def get_source_data(cls) -> bytes:
+        path = get_settings()["final_fantasy_legend_iii_options"]["rom_file"]
+        if not os.path.exists(path):
+            path = Utils.user_path(path)
+        with open(path, "rb") as f:
+            return f.read()
