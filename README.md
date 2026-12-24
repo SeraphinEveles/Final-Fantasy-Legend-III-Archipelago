@@ -4,8 +4,8 @@ An [Archipelago](https://archipelago.gg) multiworld implementation for **Final F
 version), played in BizHawk.
 
 **Status: beta, version 0.1.0.** Expect rough edges and please report them as issues. Generation is tested on Archipelago
-0.6.8 and 0.6.9. The patched game and the client were tested together in an emulator, but nobody has played a seed from
-start to finish yet, and BizHawk itself is still untested. The late game is the part most likely to need balancing.
+0.6.8 and 0.6.9, and the game has been played in BizHawk, but nobody has played a seed from start to finish yet. The late
+game is the part most likely to need balancing.
 
 ## What is randomized
 
