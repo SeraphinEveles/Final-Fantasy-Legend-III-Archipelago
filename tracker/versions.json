@@ -1,0 +1,15 @@
+{
+  "versions": [
+    {
+      "package_version": "0.1.1",
+      "download_url": "https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases/download/tracker-0.1.1/ffl3-poptracker.zip",
+      "sha256": "c02e3469ff8ef872166579ba87b09798d78739d95891ba3dd90fbdab330d729d",
+      "changelog": [
+        "The tracker now offers updates by itself.",
+        "Dungeon maps: added missing rooms and removed extra ones.",
+        "Sunken ships: corrected names, and ships shared with the Present are pinned in the Future sea.",
+        "The Rebel Base pin says where to get the password."
+      ]
+    }
+  ]
+}

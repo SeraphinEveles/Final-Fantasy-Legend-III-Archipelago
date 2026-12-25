@@ -41,7 +41,7 @@ An example is in `examples/Final Fantasy Legend III.yaml`, and the player guides
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) 2.7 or newer
 - Your own English Final Fantasy Legend III ROM (MD5 `db156bc96b528996ce1bf771195171af`)
 
-This project contains no game files.
+The apworld contains no game files.
 
 ## Install
 
@@ -65,6 +65,18 @@ Client commands:
 Items arrive while you are walking around, not during battles, menus, shops or text boxes. If your bag is full, ordinary
 items wait until there is room.
 
+## Tracker
+
+There is a map tracker for [PopTracker](https://poptracker.github.io) with the in-game maps, automatic tracking and your
+seed's enemy levels.
+
+1. Download `ffl3-poptracker.zip` from the newest tracker release on the
+   [releases page](https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases) and put it in
+   PopTracker's `packs` folder.
+2. Load the pack, click "AP" at the top and connect with your slot name.
+
+From version 0.1.1 on, PopTracker offers new versions of the pack when you load it.
+
 ## Build the .apworld
 
 The `.apworld` is a zip of the `ffl3` folder with the folder itself at the top level of the zip. You can also use the
@@ -82,4 +94,5 @@ game patch and the documentation. The work was directed by the project owner.
 ## Notes
 
 This is a fan project. It is not made by, affiliated with or endorsed by Square Enix or the Archipelago project. Final
-Fantasy Legend III belongs to Square Enix, and nothing from the game is included here.
+Fantasy Legend III belongs to Square Enix. The apworld includes nothing from the game. The optional tracker pack shows
+maps and icons from the game, which belong to Square Enix.
