@@ -34,7 +34,7 @@ game: Final Fantasy Legend III
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Final Fantasy Legend III: 0.1.2 # Version of the world required for this yaml to work as expected.
+    Final Fantasy Legend III: 0.1.3 # Version of the world required for this yaml to work as expected.
 
 Final Fantasy Legend III:
   ################
