@@ -103,6 +103,14 @@ def apply_base(p):
     p.write(0x6489, h("df9a3e39cda63c"), h("00003e82cda03c"))
     p.write(0x2ADF6, h("361a37123709"), h("361a05053709"))
 
+    # --- the Talon survives the sandstorm with Jorgandr -------------------
+    # The game hides the wreck on another map. Park the Talon next to the party instead.
+    # The ending uses the same spot, but never shows this desert.
+    p.write(bank(1, 0x6AB8), h("2b3500"), h("1b0301"))
+    wreck = bank(10, 0x6CEB)
+    p.write(wreck + 6, h("48e3dcd8d6d8e6"), encode_name("beat up"))                 # was "in pieces"
+    p.write(wreck + 19, h("cd0eea01e7791ad9e7"), encode_name("Fix it up"))          # was "Take what's left"
+
     # --- people who could skip their gift ----------------------------------
     p.write(0x28450, h("3a6560"), h("3a0260"))        # Cronos: Ashura no longer matters
     cronos = 0x4004 + 2 * 0x1B

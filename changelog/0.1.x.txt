@@ -1,3 +1,6 @@
+Since 0.1.2 (not released yet)
+- The Talon survives the sandstorm. After Jorgandr it waits next to you instead of being lost, so there is no need to use the Remote and come back with X-Plane.
+
 0.1.2 (beta)
 - The client tells the tracker when you have the password for the Rebel Base.
 - Gold items are worth ten times as much: 5000, 20000 and 50000.
