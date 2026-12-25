@@ -8,7 +8,7 @@ from worlds.AutoWorld import WebWorld, World
 
 from . import logic
 from .client import FFL3Client  # noqa: F401, registers the client
-from .items import AP_ITEM, FILLER, GAME, GOLD, ITEMS, FFL3Item, item_name_groups, item_name_to_id
+from .items import AP_ITEM, FILLER, GAME, GOLD, GOLD_SHOWN, ITEMS, FFL3Item, item_name_groups, item_name_to_id
 from .locations import BOSS_LOCATIONS, LOCATIONS, FFL3Location, location_name_groups, location_name_to_id
 from .options import FFL3Options
 from .rom import MD5, FFL3ProcedurePatch
@@ -147,8 +147,8 @@ class FFL3World(World):
     def shown_item(self, location) -> int:
         """What the game shows at a check. Everything is delivered by the client."""
         item = location.item
-        if item.player == self.player and item.game == self.game and item.code not in GOLD:
-            return item.code
+        if item.player == self.player and item.game == self.game:
+            return GOLD_SHOWN[item.code] if item.code in GOLD else item.code
         return AP_ITEM
 
     def generate_output(self, output_directory: str) -> None:

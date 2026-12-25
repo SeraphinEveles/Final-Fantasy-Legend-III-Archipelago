@@ -7,7 +7,7 @@ from settings import get_settings
 from worlds.Files import APPatchExtension, APProcedurePatch
 
 from . import logic, scaling
-from .items import AP_ITEM, GAME
+from .items import AP_ITEM, GAME, GOLD, GOLD_SHOWN
 
 MD5 = "db156bc96b528996ce1bf771195171af"
 CONTENTS = 0xF629                  # item per check number
@@ -185,7 +185,7 @@ def encode_name(text):
     """The game's own letters."""
     out = bytearray()
     for ch in text:
-        out.append(0xBA + ord(ch) - 65 if "A" <= ch <= "Z" else 0xD4 + ord(ch) - 97 if "a" <= ch <= "z" else 0xFF)
+        out.append(0xB0 + int(ch) if ch.isdigit() else 0xBA + ord(ch) - 65 if "A" <= ch <= "Z" else 0xD4 + ord(ch) - 97 if "a" <= ch <= "z" else 0xFF)
     return bytes(out)
 
 
@@ -200,7 +200,10 @@ def build(clean, data):
     apply_experience(p, data["experience"])
     for c, i in data["contents"].items():
         p.rom[CONTENTS + int(c)] = i
-    p.write(ITEM_NAMES + 8 * (AP_ITEM - 48), b"\xff" * 8, b"\x8e" + encode_name("AP Item"))
+    names = {AP_ITEM: "AP Item"}
+    names.update((GOLD_SHOWN[code], f"{amount} G") for code, amount in GOLD.items())
+    for item, name in names.items():
+        p.write(ITEM_NAMES + 8 * (item - 48), b"\xff" * 8, encode_name(name.ljust(8)))
     name = data["name"].encode("utf-8")
     p.free(SLOT_DATA, MARKER + bytes([len(name)]) + name)
     fix_checksums(p.rom)

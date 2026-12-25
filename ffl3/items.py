@@ -53,6 +53,7 @@ ITEMS = {
     "500 Gold": (0x101, 0, F), "2000 Gold": (0x102, 0, F), "5000 Gold": (0x103, 0, F),
 }
 GOLD = {0x101: 500, 0x102: 2000, 0x103: 5000}
+GOLD_SHOWN = {0x101: 0xED, 0x102: 0xEF, 0x103: 0xF6}   # unused items that show the amounts
 FILLER = ["500 Gold", "2000 Gold", "5000 Gold", "Elixir", "Cure3"]
 
 item_name_to_id = {name: data[0] for name, data in ITEMS.items()}

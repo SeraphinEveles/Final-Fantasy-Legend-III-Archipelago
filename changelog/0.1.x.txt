@@ -1,5 +1,6 @@
 Since 0.1.0 (not released yet)
 - The client tells the tracker when you have the password for the Rebel Base.
+- Your own gold shows its amount at a check instead of "AP Item". "AP Item" no longer borrows the Remote icon. New seeds only.
 
 0.1.0 (beta)
 - First release.
