@@ -203,6 +203,19 @@ def bag_list(prefix, line, codes):
     return bytes(out)
 
 
+BIG_NUMBERS = 0x3FC0               # bank 0, after the Remote routine
+
+
+def show_big_stats(p):
+    """Stats go up to 255, but the menus print 99 for anything higher. Print the real number.
+    There are only two columns for it, so the third digit takes the column before them:
+    a space after Attack and Magic, the last letter of Defence and Agility."""
+    h = bytes.fromhex
+    p.write(0x3101, h("210631"), b"\xc3" + word(BIG_NUMBERS))
+    p.free(BIG_NUMBERS, h("fa3acd" "b7" "2006" "210631" "c30f31"       # not in a menu window: 99 as before
+                          "1b" "04" "2b" "0e03" "c30f31"))             # one column back, three digits
+
+
 def enlarge_bag(p):
     """32 slots instead of 24. The game reserves and clears the memory for 32, and draws and saves them,
     but its lists and searches stop at 24."""
@@ -263,6 +276,7 @@ def build(clean, data):
         if data["shops"]:
             apply_shops(p, maps)
     enlarge_bag(p)
+    show_big_stats(p)
     apply_experience(p, data["experience"])
     if not data.get("meat_and_parts", True):
         remove_meat_and_parts(p)

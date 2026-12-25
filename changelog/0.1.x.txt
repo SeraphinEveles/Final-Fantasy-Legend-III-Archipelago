@@ -2,6 +2,7 @@ Since 0.1.3 (not released yet)
 - New option "Meat and Parts". Turned off, enemies never leave meat or parts, so nobody turns into a beast, monster, cyborg or robot. Equipment, gold and experience are not affected.
 - The bag holds 32 different items instead of 24. A run in progress gets this by opening its patch file again.
 - Fixed: Talon units were held up when an earlier item was waiting for room in a full bag. Restarting the client also delivers units that were stuck.
+- The Status and Equip pages show stats above 99, up to the real limit of 255. A run in progress gets this by opening its patch file again.
 
 0.1.3 (beta)
 - The Talon survives the sandstorm. After Jorgandr it waits next to you instead of being lost, so there is no need to use the Remote and come back with X-Plane.
