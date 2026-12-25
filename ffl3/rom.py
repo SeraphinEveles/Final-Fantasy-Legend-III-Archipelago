@@ -244,7 +244,7 @@ def enlarge_bag(p):
                     {0: top, 8: up, last - 8: down, last: end})
     # Equipping, battles and selling show four.
     other = bag_list({}, line, {0: top, 4: up, last - 4: down, last: end})
-    MENU, SHORT, SHORT_END, OTHER, NEW_OTHER = 0x6D00, 0x6E04, 0x6E46, 0x7033, 0x7E98
+    MENU, SHORT, SHORT_END, OTHER, NEW_OTHER = 0x6D00, 0x6E04, 0x6E46, 0x7033, 0x7E99   # 7E98 ends another text
     assert MENU + len(menu) <= SHORT_END and NEW_OTHER + len(other) <= 0x8000
     p.free(bank(9, NEW_OTHER), other)
     # three short texts after the item menu's list move to where the other list was
