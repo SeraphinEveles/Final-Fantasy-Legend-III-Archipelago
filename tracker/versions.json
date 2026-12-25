@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "package_version": "0.1.2",
+      "download_url": "https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases/download/pt1.2/ffl3-poptracker.zip",
+      "sha256": "ec3e33eade8db1b862ac3246c120c071a7fc27fdb1e2204671650370ef7211cc",
+      "changelog": [
+        "The Rebel Base password is now a check. It marks itself when you learn the password (needs apworld 0.1.2).",
+        "The chest in Eitar's Town needs Fenrir beaten first."
+      ]
+    },
+    {
       "package_version": "0.1.1",
       "download_url": "https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases/download/pt1.1/ffl3-poptracker.zip",
       "sha256": "c02e3469ff8ef872166579ba87b09798d78739d95891ba3dd90fbdab330d729d",
