@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from ..client import SAVED, SAVED_SIZE, UNIT_FLAGS, deliver, flag, set_bit
+from ..client import BAG, FIRST_UNIT, SAVED, SAVED_SIZE, SLOTS, UNIT_FLAGS, UNITS, deliver, flag, set_bit
 
 
 class TestDeliver(TestCase):
@@ -23,3 +23,11 @@ class TestDeliver(TestCase):
             ram = bytearray(SAVED + SAVED_SIZE)
             deliver(ram, [unit])
             self.assertTrue(flag(ram, number))
+
+    def test_full_bag_does_not_hold_up_units(self) -> None:
+        ram = bytearray(SAVED + SAVED_SIZE)
+        for slot in range(SLOTS):
+            ram[BAG + 2 * slot], ram[BAG + 2 * slot + 1] = 0x40 + slot, 1
+        flushex, waiting = 0xDD, 0x70
+        self.assertIsNotNone(deliver(ram, [waiting, flushex]))
+        self.assertTrue(flag(ram, flushex - FIRST_UNIT, UNITS) and flag(ram, UNIT_FLAGS[flushex]))

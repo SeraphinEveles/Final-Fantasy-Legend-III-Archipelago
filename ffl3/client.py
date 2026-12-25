@@ -105,6 +105,9 @@ def deliver(ram, received):
     """Give the next items. Keys have a queue of their own, so junk can never block them.
     Returns the name of an item that is stuck because the bag is full, or None."""
     stuck = None
+    for item in received:             # units go into the Talon, not the bag: never let a full bag hold them up
+        if FIRST_UNIT <= item <= LAST_UNIT:
+            give(ram, item)
     for counter, queue in ((KEYS_GIVEN, [i for i in received if i in PROGRESSION_IDS]),
                            (REST_GIVEN, [i for i in received if i not in PROGRESSION_IDS])):
         done = int.from_bytes(ram[counter:counter + 2], "little")
