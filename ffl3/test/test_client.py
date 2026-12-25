@@ -31,3 +31,12 @@ class TestDeliver(TestCase):
         flushex, waiting = 0xDD, 0x70
         self.assertIsNotNone(deliver(ram, [waiting, flushex]))
         self.assertTrue(flag(ram, flushex - FIRST_UNIT, UNITS) and flag(ram, UNIT_FLAGS[flushex]))
+
+    def test_bigger_bag(self) -> None:
+        """Items go into slots 25 to 32 only if the game file has them."""
+        for slots, fits in ((24, False), (32, True)):
+            ram = bytearray(SAVED + SAVED_SIZE)
+            for slot in range(32):
+                ram[BAG + 2 * slot:BAG + 2 * slot + 2] = bytes([0x40 + slot, 1]) if slot < 24 else b"\xff\xff"
+            self.assertEqual(deliver(ram, [0x70], slots) is None, fits)
+            self.assertEqual(ram[BAG + 48], 0x70 if fits else 0xFF)

@@ -1,5 +1,6 @@
 Since 0.1.3 (not released yet)
 - New option "Meat and Parts". Turned off, enemies never leave meat or parts, so nobody turns into a beast, monster, cyborg or robot. Equipment, gold and experience are not affected.
+- The bag holds 32 different items instead of 24. A run in progress gets this by opening its patch file again.
 - Fixed: Talon units were held up when an earlier item was waiting for room in a full bag. Restarting the client also delivers units that were stuck.
 
 0.1.3 (beta)

@@ -18,6 +18,7 @@ HOME_CODE = 0x3F60                 # bank 0, after the scaling routine
 SCRIPTS = 0x7F60                   # bank 10, after the scaling tables
 SLOT_DATA = 0x3BF65                # end of bank 14: marker, then the slot name
 MARKER = b"FFL3AP01"
+BAG_SLOTS = 32
 READY_FLAG = 0x42                  # set as a new game begins
 
 
@@ -192,6 +193,51 @@ def apply_experience(p, shift):
     p.write(0x3FA01, bytes.fromhex("cd9924"), b"\xcd" + word(at))
 
 
+def bag_list(prefix, line, codes):
+    """One of the game's item lists, as text: a line per bag slot. Code 11 switches the scroll arrows."""
+    out = bytearray()
+    for slot in range(BAG_SLOTS):
+        out += b"\x4c" + prefix.get(slot, b"") + codes.get(slot, b"")
+        out += b"".join(bytes([slot]) if part is None else part for part in line) + b"\x06"
+    out[-1] = 0
+    return bytes(out)
+
+
+def enlarge_bag(p):
+    """32 slots instead of 24. The game reserves and clears the memory for 32, and draws and saves them,
+    but its lists and searches stop at 24."""
+    h = bytes.fromhex
+    for at in (0x66C1, 0x703D, 0x704C, 0x7075):          # clean up, add to a stack, find a free slot, remove
+        p.write(bank(11, at), b"\x06\x18", bytes([6, BAG_SLOTS]))
+    p.write(bank(1, 0x730C), b"\xfe\x17", bytes([0xFE, BAG_SLOTS - 1]))         # last line when selling
+
+    # The lists are texts in bank 9, and longer ones need more room.
+    top, up, down, end = b"\x11\x01", b"\x11\x00", b"\x11\x02", b"\x11\x03"      # scroll arrows
+    last = BAG_SLOTS - 1
+    line = (b"\x09\x03\x1e", None, b"\xff\x2f", None)     # three spaces, name, space, number
+    # The item menu shows eight lines and draws the trash can every eight.
+    menu = bag_list({slot: b"\x43\x90\x50\x0a" for slot in range(0, BAG_SLOTS, 8)}, line,
+                    {0: top, 8: up, last - 8: down, last: end})
+    # Equipping, battles and selling show four.
+    other = bag_list({}, line, {0: top, 4: up, last - 4: down, last: end})
+    MENU, SHORT, SHORT_END, OTHER, NEW_OTHER = 0x6D00, 0x6E04, 0x6E46, 0x7033, 0x7E98
+    assert MENU + len(menu) <= SHORT_END and NEW_OTHER + len(other) <= 0x8000
+    p.free(bank(9, NEW_OTHER), other)
+    # three short texts after the item menu's list move to where the other list was
+    p.rom[bank(9, OTHER):bank(9, OTHER) + SHORT_END - SHORT] = p.clean[bank(9, SHORT):bank(9, SHORT_END)]
+    p.rom[bank(9, MENU):bank(9, MENU) + len(menu)] = menu
+    for at, old in ((0x45BD, 0x6E04), (0x4551, 0x6E09), (0x455B, 0x6E09), (0x4562, 0x6E2F)):
+        p.write(bank(9, at), word(old), word(old - SHORT + OTHER))
+    # the save screen knows the text of its first file by the last byte of the address
+    p.write(bank(9, 0x50AD), h("fe2f"), bytes([0xFE, (0x6E2F - SHORT + OTHER) & 0xFF]))
+
+    for b, at in ((9, 0x4645), (11, 0x5FC2), (11, 0x6300)):
+        p.write(bank(b, at), word(OTHER), word(NEW_OTHER))
+    low, high = word(NEW_OTHER)                                             # and twice as two single bytes
+    p.write(bank(9, 0x4615), h("3e33223670"), bytes([0x3E, low, 0x22, 0x36, high]))
+    p.write(bank(1, 0x732D), h("3633233670"), bytes([0x36, low, 0x23, 0x36, high]))
+
+
 def remove_meat_and_parts(p):
     """Seven of ten drops are meat or parts, the rest equipment. The first kind now ends the search for a drop.
 
@@ -216,6 +262,7 @@ def build(clean, data):
         maps = apply_levels(p, data["levels"])
         if data["shops"]:
             apply_shops(p, maps)
+    enlarge_bag(p)
     apply_experience(p, data["experience"])
     if not data.get("meat_and_parts", True):
         remove_meat_and_parts(p)

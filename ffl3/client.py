@@ -22,7 +22,8 @@ MONEY, UNITS, BAG = 0x6E0, 0x6F8, 0x6FF
 FLAGS, CHESTS = 0x760, 0x780
 KEYS_GIVEN, REST_GIVEN = 0x790, 0x792  # unused by the game, but saved with it
 BUSY = 0xA14                          # 1 in battles and while a map loads
-SLOTS, STACK = 24, 9
+SLOTS, STACK = 24, 9                 # bag slots in the original game
+SLOTS_AT = 0x2F03E                    # the game's own number, 32 since the bag was enlarged
 PARTY, PARTY_SIZE = 0x500, 0x60
 MAX_GOLD = 999999
 READY_FLAG = 0x42
@@ -53,10 +54,10 @@ def clear_bit(ram, number, base=FLAGS):
     ram[base + number // 8] &= ~(1 << (7 - number % 8)) & 0xFF
 
 
-def bag_add(ram, item, keep_free=0):
+def bag_add(ram, item, keep_free=0, slots=SLOTS):
     """Same as the game's own routine. False if there is no room."""
-    free = [s for s in range(SLOTS) if ram[BAG + 2 * s] == 0xFF]
-    for s in range(SLOTS):
+    free = [s for s in range(slots) if ram[BAG + 2 * s] == 0xFF]
+    for s in range(slots):
         if ram[BAG + 2 * s] == item:
             if ram[BAG + 2 * s + 1] >= STACK:
                 return False
@@ -68,13 +69,13 @@ def bag_add(ram, item, keep_free=0):
     return True
 
 
-def in_bag(ram, item):
-    return any(ram[BAG + 2 * s] == item for s in range(SLOTS))
+def in_bag(ram, item, slots=SLOTS):
+    return any(ram[BAG + 2 * s] == item for s in range(slots))
 
 
-def carried(ram, item):
+def carried(ram, item, slots=SLOTS):
     """In the bag, or in somebody's equipment."""
-    return in_bag(ram, item) or any(
+    return in_bag(ram, item, slots) or any(
         item in ram[PARTY + PARTY_SIZE * i + 0x40:PARTY + PARTY_SIZE * i + 0x48] for i in range(4))
 
 
@@ -83,7 +84,7 @@ def add_gold(ram, amount):
     ram[MONEY:MONEY + 3] = money.to_bytes(3, "little")
 
 
-def give(ram, item):
+def give(ram, item, slots=SLOTS):
     """Put one item into the game's memory. False if it has to wait for room in the bag."""
     if item in GOLD:
         add_gold(ram, GOLD[item])
@@ -94,14 +95,14 @@ def give(ram, item):
     if item in ITEM_FLAGS:
         set_bit(ram, ITEM_FLAGS[item])
     if item in PROGRESSION_IDS:
-        return bag_add(ram, item) or in_bag(ram, item) or item in FLAG_ONLY_OK
-    if any(ram[BAG + 2 * s] == item and ram[BAG + 2 * s + 1] >= STACK for s in range(SLOTS)):
+        return bag_add(ram, item, 0, slots) or in_bag(ram, item, slots) or item in FLAG_ONLY_OK
+    if any(ram[BAG + 2 * s] == item and ram[BAG + 2 * s + 1] >= STACK for s in range(slots)):
         add_gold(ram, 500)            # a full stack: paid out instead
         return True
-    return bag_add(ram, item, keep_free=2)
+    return bag_add(ram, item, 2, slots)
 
 
-def deliver(ram, received):
+def deliver(ram, received, slots=SLOTS):
     """Give the next items. Keys have a queue of their own, so junk can never block them.
     Returns the name of an item that is stuck because the bag is full, or None."""
     stuck = None
@@ -112,7 +113,7 @@ def deliver(ram, received):
                            (REST_GIVEN, [i for i in received if i not in PROGRESSION_IDS])):
         done = int.from_bytes(ram[counter:counter + 2], "little")
         while done < len(queue):
-            if not give(ram, queue[done]):
+            if not give(ram, queue[done], slots):
                 stuck = stuck or id_to_name[queue[done]]
                 break
             done += 1
@@ -129,8 +130,8 @@ def deliver(ram, received):
     given = int.from_bytes(ram[KEYS_GIVEN:KEYS_GIVEN + 2], "little")
     keys = [i for i in received if i in PROGRESSION_IDS][:given]
     for item in KEEP:
-        if item in keys and not in_bag(ram, item):
-            bag_add(ram, item)
+        if item in keys and not in_bag(ram, item, slots):
+            bag_add(ram, item, 0, slots)
     return stuck
 
 
@@ -175,7 +176,7 @@ class FFL3Client(BizHawkClient):
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
-            data = (await bizhawk.read(ctx.bizhawk_ctx, [(SLOT_DATA, 160, "ROM")]))[0]
+            data, size = await bizhawk.read(ctx.bizhawk_ctx, [(SLOT_DATA, 160, "ROM"), (SLOTS_AT, 1, "ROM")])
         except bizhawk.RequestFailedError:
             return False
         if data[:len(MARKER)] != MARKER:
@@ -184,6 +185,7 @@ class FFL3Client(BizHawkClient):
             return False
         n = data[len(MARKER)]
         self.slot = data[len(MARKER) + 1:len(MARKER) + 1 + n].decode("utf-8")
+        self.slots = size[0]
         self.reset()
         ctx.game = self.game
         ctx.items_handling = 0b111
@@ -230,17 +232,17 @@ class FFL3Client(BizHawkClient):
             return                                  # in a battle, menu, shop or text box
         before = bytes(ram)
         received = [i.item for i in ctx.items_received]
-        stuck = deliver(ram, received)
+        stuck = deliver(ram, received, self.slots)
         if self.restore:
             self.restore = False
             for item in sorted({i for i in received if i in PROGRESSION_IDS and not FIRST_UNIT <= i <= LAST_UNIT}):
-                if not carried(ram, item):
-                    if not bag_add(ram, item):
+                if not carried(ram, item, self.slots):
+                    if not bag_add(ram, item, 0, self.slots):
                         logger.info("Your bag is full. Make room, then use /restore again.")
                         break
                     logger.info(f"Restored {id_to_name[item]}")
         # write only the parts that change, and only if the game has not moved on since we looked
-        parts = [(a, n) for a, n in ((MONEY, 3), (UNITS, 2), (BAG, 2 * SLOTS), (FLAGS, 32), (KEYS_GIVEN, 4))
+        parts = [(a, n) for a, n in ((MONEY, 3), (UNITS, 2), (BAG, 2 * self.slots), (FLAGS, 32), (KEYS_GIVEN, 4))
                  if ram[a:a + n] != before[a:a + n]]
         if parts:
             guards = [(a, before[a:a + n], "WRAM") for a, n in parts]
