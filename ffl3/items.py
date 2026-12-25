@@ -50,11 +50,11 @@ ITEMS = {
     "Earth Stone": (0xD2, 5, F), "Water Stone": (0xD3, 5, F), "Fire Stone": (0xD4, 5, F),
     "Air Stone": (0xD5, 5, F), "Dark Stone": (0xD6, 10, F), "Light Stone": (0xD7, 10, F),
     # not in the game; the client pays these out (code 0x100 and up)
-    "500 Gold": (0x101, 0, F), "2000 Gold": (0x102, 0, F), "5000 Gold": (0x103, 0, F),
+    "5000 Gold": (0x101, 0, F), "20000 Gold": (0x102, 0, F), "50000 Gold": (0x103, 0, F),
 }
-GOLD = {0x101: 500, 0x102: 2000, 0x103: 5000}
+GOLD = {0x101: 5000, 0x102: 20000, 0x103: 50000}
 GOLD_SHOWN = {0x101: 0xED, 0x102: 0xEF, 0x103: 0xF6}   # unused items that show the amounts
-FILLER = ["500 Gold", "2000 Gold", "5000 Gold", "Elixir", "Cure3"]
+FILLER = ["5000 Gold", "20000 Gold", "50000 Gold", "Elixir", "Cure3"]
 
 item_name_to_id = {name: data[0] for name, data in ITEMS.items()}
 id_to_name = {v: k for k, v in item_name_to_id.items()}
