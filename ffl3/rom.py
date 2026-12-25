@@ -103,6 +103,9 @@ def apply_base(p):
     # --- Pureland: the warp keeps X-Plane and Hover, Talon stays usable ---
     p.write(0x6489, h("df9a3e39cda63c"), h("00003e82cda03c"))
     p.write(0x2ADF6, h("361a37123709"), h("361a05053709"))
+    # The "Wow!" effect waits for screen line 48 exactly. With two or more crew members in the cockpit,
+    # drawing them takes longer than that, and it waited forever. Line 48 or later is fine too.
+    p.write(bank(15, 0x7F7F), h("f044fe3020fa"), h("f044fe3038fa"))
 
     # --- the Talon survives the sandstorm with Jorgandr -------------------
     # The game hides the wreck on another map. Park the Talon next to the party instead.
