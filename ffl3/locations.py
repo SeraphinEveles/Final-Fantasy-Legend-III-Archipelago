@@ -25,7 +25,7 @@ def _build():
     for region, chests in logic.CHESTS.items():
         for c in chests:
             place = PLACE_OF[c]
-            out["%s - Chest %d" % (place, logic.CHEST_PLACES[place].index(c) + 1)] = (c, region, ())
+            out["%s - Chest %d" % (place, logic.CHEST_PLACES[place].index(c) + 1)] = (c, region, logic.CHEST_NEEDS.get(c, ()))
     for c, (region, who, needs) in logic.GIFTS.items():
         out["Gift - " + who] = (c, region, needs)
     for i, name in enumerate(BOSS_FLAGS):

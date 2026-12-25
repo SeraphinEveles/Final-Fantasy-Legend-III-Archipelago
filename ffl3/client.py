@@ -32,6 +32,10 @@ SLOT_DATA, MARKER = 0x3BF65, b"FFL3AP01"
 # checks that have their own story flag; the rest are chests and bosses
 GIFT_FLAGS = {130: 0x3B, 133: 0x74, 134: 0x76, 136: 0xB2, 137: 0xF3, 138: 0xDE, 139: 0xD5, 140: 0xDA,
               141: 0xD9, 142: 0x52, 143: 0x34, 144: 0x60, 145: 0x91, 146: 0x62}
+# The game marks an installed unit twice: its bit, and this story flag. The Talon's movement
+# (Rover, Hover, Soar) and its extra rooms only look at the flag.
+UNIT_FLAGS = {0xD8: 0x30, 0xD9: 0x31, 0xDA: 0x32, 0xDB: 0x33, 0xDC: 0x36, 0xDD: 0x37,
+              0xDE: 0x38, 0xDF: 0x39, 0xE0: 0x3A}
 KEEP = [item_name_to_id[n] for n in ("Remote", "Rocket")]     # put back if thrown away
 FLAG_ONLY_OK = set(ITEM_FLAGS)        # their door works without the item in the bag
 
@@ -105,6 +109,9 @@ def deliver(ram, received):
                 break
             done += 1
         ram[counter:counter + 2] = done.to_bytes(2, "little")
+    for unit, number in UNIT_FLAGS.items():
+        if flag(ram, unit - FIRST_UNIT, UNITS):
+            set_bit(ram, number)
     given = int.from_bytes(ram[KEYS_GIVEN:KEYS_GIVEN + 2], "little")
     keys = [i for i in received if i in PROGRESSION_IDS][:given]
     for item in KEEP:

@@ -58,6 +58,9 @@ CHESTS = {
     "Xagor's Castle": [79, 80, 81, 82, 83, 92],
 }
 
+# chests with somebody standing in front of them
+CHEST_NEEDS = {48: ("Fenrir beaten",)}      # a man in Eitar's Town who goes home after that
+
 # number: (region, who, needs)
 GIFTS = {
     130: ("Elan (Present)", "Cronos, first gift", ()),

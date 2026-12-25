@@ -21,6 +21,15 @@ class TestDefault(FFL3TestBase):
         self.assertTrue(self.can_reach_region("Xagor's Castle"))
 
 
+    def test_eitars_town_chest(self) -> None:
+        """The man in front of this chest only leaves once Fenrir is beaten."""
+        self.collect_all_but(["Catnip", "Fenrir beaten"])
+        self.assertFalse(self.can_reach_location("Eitar's Town - Chest 1"))
+        self.collect_by_name("Catnip")
+        self.multiworld.state.sweep_for_advancements()
+        self.assertTrue(self.can_reach_location("Eitar's Town - Chest 1"))
+
+
 class TestPast(FFL3TestBase):
     options = {"starting_area": "past", "boss_checks": False}
 

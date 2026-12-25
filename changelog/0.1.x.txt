@@ -2,6 +2,8 @@ Since 0.1.0 (not released yet)
 - The client tells the tracker when you have the password for the Rebel Base.
 - Gold items are worth ten times as much: 5000, 20000 and 50000.
 - Your own gold shows its amount at a check instead of "AP Item". "AP Item" no longer borrows the Remote icon. New seeds only.
+- Fixed: Hover, Soar and Rover did nothing for the Talon when they came from the multiworld. Restarting the client also repairs a run in progress.
+- Logic: the chest in Eitar's Town needs Fenrir beaten first. A man stands in front of it until then. New seeds only.
 
 0.1.0 (beta)
 - First release.
