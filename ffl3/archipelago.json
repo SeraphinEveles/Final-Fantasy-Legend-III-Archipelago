@@ -1,7 +1,7 @@
 {
 	"game": "Final Fantasy Legend III",
 	"minimum_ap_version": "0.6.7",
-	"world_version": "0.1.0",
+	"world_version": "0.1.2",
 	"authors": [],
 	"compatible_version": 7,
 	"version": 7
