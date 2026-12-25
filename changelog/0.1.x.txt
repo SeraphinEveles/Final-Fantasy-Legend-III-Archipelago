@@ -1,3 +1,6 @@
+Since 0.1.4 (not released yet)
+- Fixed: Borgin left the party when stepping out of the X-Plane in Pureland. Dion's goodbye there now only plays while Dion is with you. The client also brings Borgin back in a run in progress.
+
 0.1.4 (beta)
 - New option "Meat and Parts". Turned off, enemies never leave meat or parts, so nobody turns into a beast, monster, cyborg or robot. Equipment, gold and experience are not affected.
 - The bag holds 32 different items instead of 24. A run in progress gets this by opening its patch file again.

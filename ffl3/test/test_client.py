@@ -1,6 +1,7 @@
 from unittest import TestCase
 
-from ..client import BAG, FIRST_UNIT, SAVED, SAVED_SIZE, SLOTS, UNIT_FLAGS, UNITS, deliver, flag, set_bit
+from ..client import (BAG, FIRST_UNIT, GUEST, PARTY_SIZE, SAVED, SAVED_SIZE, SLOTS, UNIT_FLAGS, UNITS, deliver, flag,
+                      return_borgin, set_bit)
 
 
 class TestDeliver(TestCase):
@@ -40,3 +41,17 @@ class TestDeliver(TestCase):
                 ram[BAG + 2 * slot:BAG + 2 * slot + 2] = bytes([0x40 + slot, 1]) if slot < 24 else b"\xff\xff"
             self.assertEqual(deliver(ram, [0x70], slots) is None, fits)
             self.assertEqual(ram[BAG + 48], 0x70 if fits else 0xFF)
+
+    def test_borgin_comes_back(self) -> None:
+        borgin = bytes([0x41, 0, 0, 0x28]) + bytes(PARTY_SIZE - 4)
+        ram = bytearray(SAVED + SAVED_SIZE)
+        ram[GUEST + 3] = 0xFF
+        self.assertFalse(return_borgin(ram, borgin))        # he has not joined yet
+        set_bit(ram, 0x15)
+        self.assertTrue(return_borgin(ram, borgin))
+        self.assertEqual(ram[GUEST:GUEST + PARTY_SIZE], borgin)
+        ram[GUEST + 5] = 1
+        self.assertFalse(return_borgin(ram, borgin))        # there already: leave his HP alone
+        ram[GUEST + 3] = 0xFF
+        set_bit(ram, 0xC8)
+        self.assertFalse(return_borgin(ram, borgin))        # the ending

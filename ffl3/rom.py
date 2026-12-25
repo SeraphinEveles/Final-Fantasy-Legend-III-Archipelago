@@ -16,6 +16,7 @@ SHOP_SIZE = 6
 ITEM_NAMES = 0x3AEBB               # 8 letters each, from item 48
 HOME_CODE = 0x3F60                 # bank 0, after the scaling routine
 SCRIPTS = 0x7F60                   # bank 10, after the scaling tables
+FAREWELL = SCRIPTS + 0x10
 SLOT_DATA = 0x3BF65                # end of bank 14: marker, then the slot name
 MARKER = b"FFL3AP01"
 BAG_SLOTS = 32
@@ -103,6 +104,11 @@ def apply_base(p):
     # --- Pureland: the warp keeps X-Plane and Hover, Talon stays usable ---
     p.write(0x6489, h("df9a3e39cda63c"), h("00003e82cda03c"))
     p.write(0x2ADF6, h("361a37123709"), h("361a05053709"))
+    # Stepping out of the X-Plane, Dion says goodbye and the guest leaves, on every trip and whoever it is.
+    # Only play that while Dion is there (flag 1A: he is not), so that Borgin stays. The nine bytes that
+    # make room for the question move to FAREWELL.
+    goodbye = bank(10, 0x6D98)
+    p.write(goodbye, h("3253141f124ec5d8e7"), b"\x39\x1a" + script_ref(SCRIPTS + 0x08) + script_ref(FAREWELL) + h("370900"))
     # The "Wow!" effect waits for screen line 48 exactly. With two or more crew members in the cockpit,
     # drawing them takes longer than that, and it waited forever. Line 48 or later is fine too.
     p.write(bank(15, 0x7F7F), h("f044fe3020fa"), h("f044fe3038fa"))
@@ -128,6 +134,8 @@ def apply_base(p):
     go_home = h("14132b0d12") + b"\0"
     first_gift = b"\x39\x3b" + script_ref(0x4450) + word(26549) + b"\0"
     scripts[0:len(start)] = start
+    farewell = h("3253141f124ec5d8e7") + b"\x3e" + script_ref(0x6D98 + 9) + b"\0"
+    scripts[0x10:0x10 + len(farewell)] = farewell
     scripts[0x20:0x20 + len(go_home)] = go_home
     scripts[0x30:0x30 + len(first_gift)] = first_gift
     p.free(bank(10, SCRIPTS), scripts)

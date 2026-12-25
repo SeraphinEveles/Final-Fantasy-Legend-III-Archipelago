@@ -38,6 +38,9 @@ GIFT_FLAGS = {130: 0x3B, 133: 0x74, 134: 0x76, 136: 0xB2, 137: 0xF3, 138: 0xDE, 
 UNIT_FLAGS = {0xD8: 0x30, 0xD9: 0x31, 0xDA: 0x32, 0xDB: 0x33, 0xDC: 0x36, 0xDD: 0x37,
               0xDE: 0x38, 0xDF: 0x39, 0xE0: 0x3A}
 GUHA_BEATEN, BUZI_ABOARD, BUZI_AWAY = 0x99, 0x20, (0x26, 0x95)
+GUEST = PARTY + PARTY_SIZE * 4        # the fifth party member; byte 3 is FF while there is none
+BORGIN_AT = 0x1FDE1                   # what the game copies there when Borgin joins
+BORGIN_JOINED, XAGOR_BEATEN = 0x15, 0xC8
 KEEP = [item_name_to_id[n] for n in ("Remote", "Rocket")]     # put back if thrown away
 FLAG_ONLY_OK = set(ITEM_FLAGS)        # their door works without the item in the bag
 
@@ -135,6 +138,15 @@ def deliver(ram, received, slots=SLOTS):
     return stuck
 
 
+def return_borgin(ram, borgin):
+    """Every trip with the X-Plane used to send the guest away, whoever it was. Borgin joins only once,
+    so bring him back. True if he was missing."""
+    if not flag(ram, BORGIN_JOINED) or flag(ram, XAGOR_BEATEN) or ram[GUEST + 3] != 0xFF:
+        return False
+    ram[GUEST:GUEST + PARTY_SIZE] = borgin
+    return True
+
+
 def checked(ram):
     out = {c for c in range(1, 129) if flag(ram, c - 1, CHESTS)}
     out |= {c for c, f in GIFT_FLAGS.items() if flag(ram, f)}
@@ -176,7 +188,8 @@ class FFL3Client(BizHawkClient):
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
-            data, size = await bizhawk.read(ctx.bizhawk_ctx, [(SLOT_DATA, 160, "ROM"), (SLOTS_AT, 1, "ROM")])
+            data, size, borgin = await bizhawk.read(ctx.bizhawk_ctx, [
+                (SLOT_DATA, 160, "ROM"), (SLOTS_AT, 1, "ROM"), (BORGIN_AT, PARTY_SIZE, "ROM")])
         except bizhawk.RequestFailedError:
             return False
         if data[:len(MARKER)] != MARKER:
@@ -185,7 +198,7 @@ class FFL3Client(BizHawkClient):
             return False
         n = data[len(MARKER)]
         self.slot = data[len(MARKER) + 1:len(MARKER) + 1 + n].decode("utf-8")
-        self.slots = size[0]
+        self.slots, self.borgin = size[0], borgin
         self.reset()
         ctx.game = self.game
         ctx.items_handling = 0b111
@@ -233,6 +246,8 @@ class FFL3Client(BizHawkClient):
         before = bytes(ram)
         received = [i.item for i in ctx.items_received]
         stuck = deliver(ram, received, self.slots)
+        if return_borgin(ram, self.borgin):
+            logger.info("Borgin is back in your party.")
         if self.restore:
             self.restore = False
             for item in sorted({i for i in received if i in PROGRESSION_IDS and not FIRST_UNIT <= i <= LAST_UNIT}):
@@ -242,7 +257,8 @@ class FFL3Client(BizHawkClient):
                         break
                     logger.info(f"Restored {id_to_name[item]}")
         # write only the parts that change, and only if the game has not moved on since we looked
-        parts = [(a, n) for a, n in ((MONEY, 3), (UNITS, 2), (BAG, 2 * self.slots), (FLAGS, 32), (KEYS_GIVEN, 4))
+        parts = [(a, n) for a, n in ((MONEY, 3), (UNITS, 2), (BAG, 2 * self.slots), (FLAGS, 32), (KEYS_GIVEN, 4),
+                                      (GUEST, PARTY_SIZE))
                  if ram[a:a + n] != before[a:a + n]]
         if parts:
             guards = [(a, before[a:a + n], "WRAM") for a, n in parts]
