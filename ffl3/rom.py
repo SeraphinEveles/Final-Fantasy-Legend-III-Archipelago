@@ -192,6 +192,13 @@ def apply_experience(p, shift):
     p.write(0x3FA01, bytes.fromhex("cd9924"), b"\xcd" + word(at))
 
 
+def remove_meat_and_parts(p):
+    """Seven of ten drops are meat or parts, the rest equipment. The first kind now ends the search for a drop.
+
+    The battle script jumps to 598F for meat or parts. It jumps to a "return" at 5962 instead."""
+    p.write(bank(12, 0x5962), bytes.fromhex("06a164cd461f028f59"), bytes.fromhex("06a164cd461f026259"))
+
+
 def encode_name(text):
     """The game's own letters."""
     out = bytearray()
@@ -201,7 +208,8 @@ def encode_name(text):
 
 
 def build(clean, data):
-    """data: contents {check: item id}, levels {region: 1-30} or None, shops, experience, name"""
+    """data: contents {check: item id}, levels {region: 1-30} or None, shops, experience, name,
+    meat_and_parts (older patch files do not have it)"""
     p = Patch(clean)
     apply_base(p)
     if data["levels"]:
@@ -209,6 +217,8 @@ def build(clean, data):
         if data["shops"]:
             apply_shops(p, maps)
     apply_experience(p, data["experience"])
+    if not data.get("meat_and_parts", True):
+        remove_meat_and_parts(p)
     for c, i in data["contents"].items():
         p.rom[CONTENTS + int(c)] = i
     names = {AP_ITEM: "AP Item"}

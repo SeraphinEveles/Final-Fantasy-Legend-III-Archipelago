@@ -1,3 +1,6 @@
+Since 0.1.3 (not released yet)
+- New option "Meat and Parts". Turned off, enemies never leave meat or parts, so nobody turns into a beast, monster, cyborg or robot. Equipment, gold and experience are not affected.
+
 0.1.3 (beta)
 - The Talon survives the sandstorm. After Jorgandr it waits next to you instead of being lost, so there is no need to use the Remote and come back with X-Plane.
 - Fixed: Buzi left the Talon after Jorgandr. Without him Dahak could not be removed from the Water Ruins, and entering the Underworld first could make that permanent. He now stays aboard. Restarting the client also brings him back in a run in progress.

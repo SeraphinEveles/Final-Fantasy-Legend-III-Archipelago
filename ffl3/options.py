@@ -40,6 +40,13 @@ class Experience(Choice):
     default = 1
 
 
+class MeatAndParts(DefaultOnToggle):
+    """Defeated enemies can leave meat or parts, which turn a party member into a beast, monster, cyborg or robot.
+
+    Off means enemies never leave any, so everybody stays what they are."""
+    display_name = "Meat and Parts"
+
+
 class BossChecks(DefaultOnToggle):
     """Beating each of the 11 bosses before Sol also sends an item."""
     display_name = "Boss Checks"
@@ -51,4 +58,5 @@ class FFL3Options(PerGameCommonOptions):
     enemy_scaling: EnemyScaling
     shop_scaling: ShopScaling
     experience: Experience
+    meat_and_parts: MeatAndParts
     boss_checks: BossChecks

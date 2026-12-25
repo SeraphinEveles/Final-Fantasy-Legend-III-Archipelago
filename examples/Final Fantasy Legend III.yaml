@@ -97,6 +97,13 @@ Final Fantasy Legend III:
     double: 50
     quadruple: 0
 
+  meat_and_parts:
+    # Defeated enemies can leave meat or parts, which turn a party member into a beast, monster, cyborg or robot.
+    # 
+    # Off means enemies never leave any, so everybody stays what they are.
+    'false': 0
+    'true': 50
+
   boss_checks:
     # Beating each of the 11 bosses before Sol also sends an item.
     'false': 0
