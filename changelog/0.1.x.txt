@@ -1,3 +1,6 @@
+Since 0.1.0 (not released yet)
+- The client tells the tracker when you have the password for the Rebel Base.
+
 0.1.0 (beta)
 - First release.
 - 128 chests, 14 gifts and 11 bosses as checks (bosses can be turned off).

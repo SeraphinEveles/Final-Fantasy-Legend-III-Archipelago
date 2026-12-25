@@ -26,6 +26,7 @@ SLOTS, STACK = 24, 9
 PARTY, PARTY_SIZE = 0x500, 0x60
 MAX_GOLD = 999999
 READY_FLAG = 0x42
+PASSWORD_FLAG = 0x7B                  # the old man in New Dharm told the Rebel Base password
 SLOT_DATA, MARKER = 0x3BF65, b"FFL3AP01"
 
 # checks that have their own story flag; the rest are chests and bosses
@@ -149,7 +150,7 @@ class FFL3Client(BizHawkClient):
         self.reset()
 
     def reset(self):
-        self.events, self.restore, self.told = set(), False, None
+        self.events, self.restore, self.told, self.password_sent = set(), False, None, False
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -175,6 +176,7 @@ class FFL3Client(BizHawkClient):
 
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:
+            self.password_sent = False
             return
         try:
             saved, busy, lcdc = await bizhawk.read(ctx.bizhawk_ctx, [
@@ -196,6 +198,12 @@ class FFL3Client(BizHawkClient):
         if flag(ram, GOAL_FLAG) and not ctx.finished_game:
             ctx.finished_game = True
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
+
+        # for the tracker; it is not a check
+        if flag(ram, PASSWORD_FLAG) and not self.password_sent:
+            self.password_sent = True
+            await ctx.send_msgs([{"cmd": "Set", "key": f"ffl3_password_{ctx.team}_{ctx.slot}", "default": False,
+                                  "want_reply": False, "operations": [{"operation": "replace", "value": True}]}])
 
         if busy[0] or lcdc[0] & 0x20:
             return                                  # in a battle, menu, shop or text box
