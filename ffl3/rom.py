@@ -110,6 +110,9 @@ def apply_base(p):
     wreck = bank(10, 0x6CEB)
     p.write(wreck + 6, h("48e3dcd8d6d8e6"), encode_name("beat up"))                 # was "in pieces"
     p.write(wreck + 19, h("cd0eea01e7791ad9e7"), encode_name("Fix it up"))          # was "Take what's left"
+    # Buzi used to leave here. Without him nobody can remove Dahak from the Water Ruins.
+    leaves = h("6182d5506f4f2afc79e3df74d8fe0b32243b643244369536263720")
+    p.write(wreck + 41, leaves, h("fe0b").ljust(len(leaves), b"\x05"))
 
     # --- people who could skip their gift ----------------------------------
     p.write(0x28450, h("3a6560"), h("3a0260"))        # Cronos: Ashura no longer matters

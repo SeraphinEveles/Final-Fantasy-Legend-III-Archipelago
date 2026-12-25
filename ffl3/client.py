@@ -36,6 +36,7 @@ GIFT_FLAGS = {130: 0x3B, 133: 0x74, 134: 0x76, 136: 0xB2, 137: 0xF3, 138: 0xDE, 
 # (Rover, Hover, Soar) and its extra rooms only look at the flag.
 UNIT_FLAGS = {0xD8: 0x30, 0xD9: 0x31, 0xDA: 0x32, 0xDB: 0x33, 0xDC: 0x36, 0xDD: 0x37,
               0xDE: 0x38, 0xDF: 0x39, 0xE0: 0x3A}
+GUHA_BEATEN, BUZI_ABOARD, BUZI_AWAY = 0x99, 0x20, (0x26, 0x95)
 KEEP = [item_name_to_id[n] for n in ("Remote", "Rocket")]     # put back if thrown away
 FLAG_ONLY_OK = set(ITEM_FLAGS)        # their door works without the item in the bag
 
@@ -46,6 +47,10 @@ def flag(ram, number, base=FLAGS):
 
 def set_bit(ram, number, base=FLAGS):
     ram[base + number // 8] |= 1 << (7 - number % 8)
+
+
+def clear_bit(ram, number, base=FLAGS):
+    ram[base + number // 8] &= ~(1 << (7 - number % 8)) & 0xFF
 
 
 def bag_add(ram, item, keep_free=0):
@@ -112,6 +117,12 @@ def deliver(ram, received):
     for unit, number in UNIT_FLAGS.items():
         if flag(ram, unit - FIRST_UNIT, UNITS):
             set_bit(ram, number)
+    # Buzi joins after Guha, but leaves again if the party meets Jorgandr. Only he can remove Dahak
+    # from the Water Ruins, so he stays aboard. New seeds also have this in the game itself.
+    if flag(ram, GUHA_BEATEN):
+        set_bit(ram, BUZI_ABOARD)
+        for number in BUZI_AWAY:
+            clear_bit(ram, number)
     given = int.from_bytes(ram[KEYS_GIVEN:KEYS_GIVEN + 2], "little")
     keys = [i for i in received if i in PROGRESSION_IDS][:given]
     for item in KEEP:
