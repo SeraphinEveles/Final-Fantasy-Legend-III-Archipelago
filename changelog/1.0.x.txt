@@ -1,3 +1,7 @@
+Since 1.0.0 (not released yet)
+- New option Color Graphics (off by default): play in full color with the color hack Final Fantasy Legend III DX by Adam Rippon (theadamrippon). It is open source under the BSD 3-Clause license: https://github.com/gameboycolorizations/ffl3-color . It is set when the seed is made, so a run in progress cannot switch.
+- In color, the six bosses that stay gray in the original hack (Jorgandr, Fenrir, Guha, Dahak, Agron and Ballor) show the colors its author chose for them.
+
 1.0.0 (beta)
 - Fixed: Borgin left the party when stepping out of the X-Plane in Pureland. Dion's goodbye there now only plays while Dion is with you. The client also brings Borgin back in a run in progress.
 - Fixed: when an enemy used Barrier, the message went on with everything in your bag. It came with the bigger bag in 0.1.4. A run in progress gets the fix by opening its patch file again.

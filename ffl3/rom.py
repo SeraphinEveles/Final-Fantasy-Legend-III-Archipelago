@@ -6,7 +6,7 @@ import Utils
 from settings import get_settings
 from worlds.Files import APPatchExtension, APProcedurePatch
 
-from . import logic, scaling
+from . import color, logic, scaling
 from .items import AP_ITEM, GAME, GOLD, GOLD_SHOWN
 
 MD5 = "db156bc96b528996ce1bf771195171af"
@@ -279,7 +279,7 @@ def encode_name(text):
 
 def build(clean, data):
     """data: contents {check: item id}, levels {region: 1-30} or None, shops, experience, name,
-    meat_and_parts (older patch files do not have it)"""
+    meat_and_parts and color (older patch files do not have them)"""
     p = Patch(clean)
     apply_base(p)
     if data["levels"]:
@@ -299,6 +299,8 @@ def build(clean, data):
         p.write(ITEM_NAMES + 8 * (item - 48), b"\xff" * 8, encode_name(name.ljust(8)))
     name = data["name"].encode("utf-8")
     p.free(SLOT_DATA, MARKER + bytes([len(name)]) + name)
+    if data.get("color", False):
+        p.rom = color.apply(p.rom)
     fix_checksums(p.rom)
     return bytes(p.rom)
 
@@ -315,8 +317,12 @@ class FFL3ProcedurePatch(APProcedurePatch):
     game = GAME
     hash = MD5
     patch_file_ending = ".apffl3"
-    result_file_ending = ".gb"
     procedure = [("build_rom", ["seed.json"])]
+
+    @property
+    def result_file_ending(self) -> str:
+        """BizHawk only starts a Game Boy Color when the file is called .gbc."""
+        return ".gbc" if json.loads(self.get_file("seed.json")).get("color", False) else ".gb"
 
     @classmethod
     def get_source_data(cls) -> bytes:

@@ -161,6 +161,7 @@ class FFL3World(World):
             "contents": contents, "levels": self.levels, "shops": bool(self.options.shop_scaling),
             "experience": self.options.experience.value, "name": self.player_name,
             "meat_and_parts": bool(self.options.meat_and_parts),
+            "color": bool(self.options.color_graphics),
         }
         patch = FFL3ProcedurePatch(player=self.player, player_name=self.player_name)
         patch.write_file("seed.json", json.dumps(data).encode("utf-8"))

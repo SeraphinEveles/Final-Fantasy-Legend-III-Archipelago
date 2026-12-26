@@ -109,6 +109,15 @@ Final Fantasy Legend III:
     'false': 0
     'true': 50
 
+  color_graphics:
+    # Play in full color, with the color hack "Final Fantasy Legend III DX" by Adam Rippon (theadamrippon).
+    # 
+    # The hack is open source under the BSD 3-Clause license, Copyright (c) 2025 gameboycolorizations:
+    # https://github.com/gameboycolorizations/ffl3-color
+    # The patched game is a Game Boy Color game (.gbc).
+    'false': 50
+    'true': 0
+
   ###########################
   # Item & Location Options #
   ###########################

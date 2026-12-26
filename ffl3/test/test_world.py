@@ -1,7 +1,11 @@
+import json
+import pkgutil
+
 from test.bases import WorldTestBase
 
 from .. import logic
 from ..items import GAME
+from ..rom import FFL3ProcedurePatch
 
 
 class FFL3TestBase(WorldTestBase):
@@ -48,3 +52,23 @@ class TestXPlane(FFL3TestBase):
 
 class TestNoStartingArea(FFL3TestBase):
     options = {"starting_area": "none"}
+
+
+class TestColor(FFL3TestBase):
+    options = {"color_graphics": True}
+
+    def test_creator_is_credited(self) -> None:
+        """The option names the color hack's creator, and its license ships with the world."""
+        doc = type(self.world.options.color_graphics).__doc__
+        for text in ("Adam Rippon", "BSD 3-Clause", "github.com/gameboycolorizations/ffl3-color"):
+            self.assertIn(text, doc)
+        data = pkgutil.get_data(logic.__package__, "LICENSE-ffl3-color.txt")
+        self.assertIn(b"Copyright (c) 2025", data)
+
+    def test_file_ending(self) -> None:
+        """BizHawk picks the console by the file ending, so color games have to be .gbc."""
+        for color, ending in ((True, ".gbc"), (False, ".gb")):
+            patch = FFL3ProcedurePatch()
+            patch.write_file("seed.json", json.dumps({"color": color}).encode())
+            self.assertEqual(patch.result_file_ending, ending)
+            self.assertEqual(patch.get_manifest()["result_file_ending"], ending)

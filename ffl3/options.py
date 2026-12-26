@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, DefaultOnToggle, PerGameCommonOptions
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle
 
 
 class StartingArea(Choice):
@@ -52,6 +52,15 @@ class BossChecks(DefaultOnToggle):
     display_name = "Boss Checks"
 
 
+class ColorGraphics(Toggle):
+    """Play in full color, with the color hack "Final Fantasy Legend III DX" by Adam Rippon (theadamrippon).
+
+    The hack is open source under the BSD 3-Clause license, Copyright (c) 2025 gameboycolorizations:
+    https://github.com/gameboycolorizations/ffl3-color
+    The patched game is a Game Boy Color game (.gbc)."""
+    display_name = "Color Graphics"
+
+
 @dataclass
 class FFL3Options(PerGameCommonOptions):
     starting_area: StartingArea
@@ -60,3 +69,4 @@ class FFL3Options(PerGameCommonOptions):
     experience: Experience
     meat_and_parts: MeatAndParts
     boss_checks: BossChecks
+    color_graphics: ColorGraphics

@@ -46,3 +46,14 @@ even with a full bag.
 
 - `/areas` lists your open areas with enemy levels
 - `/restore` gives back key items you sold or threw away
+
+## Can I play in color?
+
+Yes, turn on Color Graphics in your options. It is set when the seed is made, so a run in progress cannot switch.
+
+The Color Graphics option uses **Final Fantasy Legend III DX** by **Adam Rippon (theadamrippon)**, a color hack of the game:
+[source](https://github.com/gameboycolorizations/ffl3-color), [romhacking.net](https://www.romhacking.net/hacks/9130/).
+It is open source under the BSD 3-Clause license, Copyright (c) 2025 gameboycolorizations. The license is included as
+`LICENSE-ffl3-color.txt`. Its author is not involved in this project, so please report problems here and not to him.
+One thing is changed from the original hack: six bosses that stay gray in it (Jorgandr, Fenrir, Guha, Dahak, Agron and
+Ballor) show the colors its author chose for them.

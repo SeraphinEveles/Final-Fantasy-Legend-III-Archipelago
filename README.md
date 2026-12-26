@@ -31,7 +31,9 @@ Xagor keep their full strength.
 | Enemy Scaling | Sets area and boss levels as described above. |
 | Shop Scaling | Shops sell what fits their area's new level. |
 | Experience | Normal, double (default) or quadruple. |
+| Meat and Parts | Off means enemies never leave meat or parts. |
 | Boss Checks | Bosses also send an item. |
+| Color Graphics | Play in full color with Final Fantasy Legend III DX by Adam Rippon (see Credits). Off by default. |
 
 An example is in `examples/Final Fantasy Legend III.yaml`, and the player guides are in `ffl3/docs/`.
 
@@ -86,6 +88,16 @@ Archipelago Launcher's "Build APWorlds" tool with this folder in `worlds/`.
 
 See the `changelog/` folder.
 
+## Credits
+
+The Color Graphics option uses **Final Fantasy Legend III DX** by **Adam Rippon (theadamrippon)**, a color hack of the game:
+[source](https://github.com/gameboycolorizations/ffl3-color), [romhacking.net](https://www.romhacking.net/hacks/9130/).
+It is open source under the BSD 3-Clause license, Copyright (c) 2025 gameboycolorizations. The license is included as
+`ffl3/LICENSE-ffl3-color.txt`. Its author is not involved in this project, so please report problems here and not to him.
+One thing is changed from the original hack: six bosses that stay gray in it (Jorgandr, Fenrir, Guha, Dahak, Agron and
+Ballor) show the colors its author chose for them.
+The boss pictures in the tracker use its colors too.
+
 ## AI disclosure
 
 This project was made with the help of AI. The Claude AI assistant by Anthropic helped write the world, the client, the
@@ -94,5 +106,6 @@ game patch and the documentation. The work was directed by the project owner.
 ## Notes
 
 This is a fan project. It is not made by, affiliated with or endorsed by Square Enix or the Archipelago project. Final
-Fantasy Legend III belongs to Square Enix. The apworld includes nothing from the game. The optional tracker pack shows
+Fantasy Legend III belongs to Square Enix. The apworld includes nothing from the game itself; its
+color data comes from the color hack credited above. The optional tracker pack shows
 maps and icons from the game, which belong to Square Enix.
