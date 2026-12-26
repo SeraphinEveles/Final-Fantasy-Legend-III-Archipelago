@@ -177,4 +177,5 @@ class FFL3World(World):
 
     def fill_slot_data(self) -> dict:
         return {"levels": self.levels, "starting_area": self.starting_area,
-                "boss_checks": bool(self.options.boss_checks)}
+                "boss_checks": bool(self.options.boss_checks),
+                "color_graphics": bool(self.options.color_graphics)}

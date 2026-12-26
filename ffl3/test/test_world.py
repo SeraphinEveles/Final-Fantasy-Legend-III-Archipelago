@@ -72,3 +72,7 @@ class TestColor(FFL3TestBase):
             patch.write_file("seed.json", json.dumps({"color": color}).encode())
             self.assertEqual(patch.result_file_ending, ending)
             self.assertEqual(patch.get_manifest()["result_file_ending"], ending)
+
+    def test_tracker_is_told(self) -> None:
+        """The tracker shows color maps when the seed is in color."""
+        self.assertIs(self.world.fill_slot_data()["color_graphics"], True)

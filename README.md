@@ -96,7 +96,7 @@ It is open source under the BSD 3-Clause license, Copyright (c) 2025 gameboycolo
 `ffl3/LICENSE-ffl3-color.txt`. Its author is not involved in this project, so please report problems here and not to him.
 One thing is changed from the original hack: six bosses that stay gray in it (Jorgandr, Fenrir, Guha, Dahak, Agron and
 Ballor) show the colors its author chose for them.
-The boss pictures in the tracker use its colors too.
+The boss pictures and the color maps in the tracker use its colors too.
 
 ## AI disclosure
 
