@@ -3,7 +3,7 @@
 An [Archipelago](https://archipelago.gg) multiworld implementation for **Final Fantasy Legend III** (Game Boy, English
 version), played in BizHawk.
 
-**Status: beta, version 1.0.0.** Expect rough edges and please report them as issues. Generation is tested on Archipelago
+**Status: beta, version 1.1.0.** Expect rough edges and please report them as issues. Generation is tested on Archipelago
 0.6.8 and 0.6.9, and a seed has been played from start to finish in BizHawk. The late game is the part most likely to need
 balancing.
 
