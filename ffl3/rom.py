@@ -124,6 +124,11 @@ def apply_base(p):
     leaves = h("6182d5506f4f2afc79e3df74d8fe0b32243b643244369536263720")
     p.write(wreck + 41, leaves, h("fe0b").ljust(len(leaves), b"\x05"))
 
+    # --- the ship from Darius to Knaya ---------------------------------------
+    # It runs once Faye is rescued, until the scene with Dion after the Pass is handed over. A party without
+    # Hover or Soar could not get back to Knaya then. That scene now leaves the ship alone.
+    p.write(0x2B6B6, h("361b37133614371c"), h("361b361b3614371c"))
+
     # --- people who could skip their gift ----------------------------------
     p.write(0x28450, h("3a6560"), h("3a0260"))        # Cronos: Ashura no longer matters
     cronos = 0x4004 + 2 * 0x1B
