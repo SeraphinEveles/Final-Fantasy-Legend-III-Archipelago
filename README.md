@@ -98,6 +98,13 @@ One thing is changed from the original hack: six bosses that stay gray in it (Jo
 Ballor) show the colors its author chose for them.
 The boss pictures and the color maps in the tracker use its colors too.
 
+## License
+
+The code and documentation in this repository are released under the [MIT License](LICENSE), except the color hack's data in
+`ffl3/color.bin`, which keeps its own license in [`ffl3/LICENSE-ffl3-color.txt`](ffl3/LICENSE-ffl3-color.txt). The license does
+not cover the game or anything from it, such as the maps and pictures in the tracker pack: Final Fantasy Legend III belongs to
+Square Enix.
+
 ## AI disclosure
 
 This project was made with the help of AI. The Claude AI assistant by Anthropic helped write the world, the client, the

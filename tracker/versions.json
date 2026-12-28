@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "package_version": "1.1.0",
+      "download_url": "https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases/download/pt1.1.0/ffl3-poptracker.zip",
+      "sha256": "8e278d54f82d925a89370410b3d832fdc0b7321acbdcb140242997f09f3474e7",
+      "changelog": [
+        "Seeds with Color Graphics get color maps (needs a seed made with apworld 1.1.0).",
+        "Boss Checks shows every boss as the game draws them, in color once beaten.",
+        "With boss checks on, the chest in Eitar's Town waits for Fenrir, and Cronos' second gift for Dogra."
+      ]
+    },
+    {
       "package_version": "1.0.0",
       "download_url": "https://github.com/SeraphinEveles/Final-Fantasy-Legend-III-Archipelago/releases/download/pt1.0.0/ffl3-poptracker.zip",
       "sha256": "faaf14a7f4bc07103bf659c548d6a1c848ef7c8a2a2d8cc1b00e912025517acc",
