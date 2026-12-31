@@ -1,0 +1,2 @@
+1.2.0
+- Logic for Xagor no longer waits until 18 other areas are open. It needs the X-Plane, Soar, all four Mystic Swords and Agron beaten.

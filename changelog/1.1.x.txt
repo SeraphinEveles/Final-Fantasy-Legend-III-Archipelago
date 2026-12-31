@@ -1,6 +1,3 @@
-Since 1.1.0 (not released yet)
-- Logic for Xagor no longer waits until 18 other areas are open. It needs the X-Plane, Soar, all four Mystic Swords and Agron beaten.
-
 1.1.0
 - New option Color Graphics (off by default): play in full color with the color hack Final Fantasy Legend III DX by Adam Rippon (theadamrippon). It is open source under the BSD 3-Clause license: https://github.com/gameboycolorizations/ffl3-color . It is set when the seed is made, so a run in progress cannot switch.
 - The tracker shows color maps for seeds with Color Graphics.
