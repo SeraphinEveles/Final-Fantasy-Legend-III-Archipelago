@@ -134,16 +134,10 @@ RULES = {
     "Goht": lambda has: underworld(has) and has("Morph"),
     "Lost Cave (barrier)": lambda has: fly(has) and has("Agron beaten"),
     "Lost Cave (mountains)": lambda has: has("X-Plane") and has("Soar"),
-    # Nobody should be asked to face Xagor without all four Mystic Swords, or without
-    # enough other areas open to have trained in. Neither is enforced by the game.
+    # Nobody should be asked to face Xagor without all four Mystic Swords. The game does not enforce this.
     "Xagor's Castle": lambda has: (has("X-Plane") and has("Soar") and has("Agron beaten")
-                                   and all(has(s) for s in SWORDS) and open_areas(has) >= TRAINING_AREAS),
+                                   and all(has(s) for s in SWORDS)),
 }
-TRAINING_AREAS = 18                # of the 20 others
-
-
-def open_areas(has):
-    return sum(rule(has) for name, rule in RULES.items() if name != "Xagor's Castle")
 
 
 def two_swords(has):

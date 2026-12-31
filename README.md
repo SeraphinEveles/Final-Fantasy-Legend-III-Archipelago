@@ -15,7 +15,7 @@ back to the Talon. Every other era, area and dungeon opens when you receive its 
 - **Checks:** 128 chests, 14 items that people hand over, and 11 bosses (optional).
 - **Items:** Talon units, keys, magic, the Mystic Swords, and the weapons, armor and medicine found in the original game.
 - **Goal:** beat Sol and Xagor. Logic only expects that once you have all four Mystic Swords (Xcalibr, Durend, Masmune and
-  Emperor), Soar, and enough other areas to train in.
+  Emperor), the X-Plane and Soar, and can beat Agron.
 
 ## Difficulty
 

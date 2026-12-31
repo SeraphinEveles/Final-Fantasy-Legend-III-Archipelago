@@ -15,7 +15,7 @@ The Remote takes you straight back to the Talon from anywhere on foot.
 ## What is the goal?
 
 Beat Sol and Xagor. Logic only expects that of you once you have all four Mystic Swords (Xcalibr, Durend, Masmune
-and Emperor), Soar, and at least 18 other areas to train in.
+and Emperor), the X-Plane and Soar, and can beat Agron.
 
 ## What are the checks?
 
